@@ -1,0 +1,70 @@
+{
+  "act": "Act 4: The Crew",
+  "levels": [
+    {
+      "id": "4.1",
+      "title": "Schedule the Heist",
+      "kind": "topo",
+      "mission": "Some jobs must wait for others. Put every job in an order that never starts a job before its blockers are done.",
+      "topic": "Topological sort with Kahn's algorithm (in-degree counting).",
+      "briefing": "Arrows point from a job to the jobs that wait for it. Click any job with no blockers left. When the order is done, the crew adds a new demand: decide if an order is still possible.",
+      "directed": true,
+      "penalty": 2,
+      "mistakesAllowed": 3,
+      "districts": [
+        { "label": "SCT", "name": "Scout Bank", "x": 90, "y": 130 },
+        { "label": "BLU", "name": "Blueprints", "x": 90, "y": 430 },
+        { "label": "CRW", "name": "Hire Crew", "x": 290, "y": 280 },
+        { "label": "TLS", "name": "Buy Tools", "x": 310, "y": 90 },
+        { "label": "VAN", "name": "Steal Van", "x": 320, "y": 470 },
+        { "label": "DRL", "name": "Drill Vault", "x": 530, "y": 190 },
+        { "label": "ESC", "name": "Escape", "x": 720, "y": 320 }
+      ],
+      "streets": [
+        { "from": "SCT", "to": "CRW" },
+        { "from": "BLU", "to": "CRW" },
+        { "from": "SCT", "to": "TLS" },
+        { "from": "CRW", "to": "DRL" },
+        { "from": "TLS", "to": "DRL" },
+        { "from": "CRW", "to": "VAN" },
+        { "from": "VAN", "to": "ESC" },
+        { "from": "DRL", "to": "ESC" }
+      ],
+      "extraStreet": { "from": "ESC", "to": "CRW" }
+    },
+    {
+      "id": "4.2",
+      "title": "Crew Assignment",
+      "kind": "bipartite",
+      "mission": "Split the crew into two vans so that no two rivals ride together, or prove that it cannot be done.",
+      "topic": "Bipartite check with BFS two-colouring.",
+      "briefing": "A line joins two rivals. Ace rides van A. For each new person reached, press Van A or Van B: rivals must be in different vans. If two rivals end up in the same van, click the line that breaks the plan.",
+      "directed": false,
+      "penalty": 2,
+      "mistakesAllowed": 3,
+      "districts": [
+        { "label": "ACE", "name": "Ace", "x": 110, "y": 140 },
+        { "label": "BOX", "name": "Boxer", "x": 110, "y": 430 },
+        { "label": "CAT", "name": "Cat", "x": 320, "y": 90 },
+        { "label": "DOC", "name": "Doc", "x": 320, "y": 280 },
+        { "label": "EYE", "name": "Lookout", "x": 320, "y": 470 },
+        { "label": "FOX", "name": "Fox", "x": 540, "y": 170 },
+        { "label": "GEM", "name": "Gem", "x": 540, "y": 400 },
+        { "label": "HAK", "name": "Hacker", "x": 720, "y": 280 }
+      ],
+      "streets": [
+        { "from": "ACE", "to": "CAT" },
+        { "from": "ACE", "to": "DOC" },
+        { "from": "BOX", "to": "DOC" },
+        { "from": "BOX", "to": "EYE" },
+        { "from": "CAT", "to": "FOX" },
+        { "from": "DOC", "to": "FOX" },
+        { "from": "DOC", "to": "GEM" },
+        { "from": "EYE", "to": "GEM" },
+        { "from": "FOX", "to": "GEM" },
+        { "from": "FOX", "to": "HAK" },
+        { "from": "GEM", "to": "HAK" }
+      ]
+    }
+  ]
+}

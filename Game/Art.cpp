@@ -1,0 +1,92 @@
+#include "Art.h"
+#include <cmath>
+#include "Theme.h"
+#include "Ui.h"
+
+using namespace std;
+
+void Art::figure(sf::RenderTarget& target, int who, sf::Vector2f feet, float height, sf::Color rim, bool faceRight,
+                 float time) {
+    float h = height;
+    float side = 1;
+    if (!faceRight) {
+        side = -1;
+    }
+    // Draw twice: first shifted in the rim colour, then in ink, so a thin lit edge shows.
+    for (int pass = 0; pass < 2; pass++) {
+        sf::Vector2f shift(0, 0);
+        sf::Color colour = rim;
+        if (pass == 1) {
+            colour = Theme::ink();
+        } else {
+            shift = sf::Vector2f(-side * 4, -2);
+        }
+        sf::Vector2f base = feet + shift;
+        // Coat: wide at the shoulders, wider at the hem.
+        sf::ConvexShape coat(6);
+        coat.setPoint(0, base + sf::Vector2f(-h * 0.17f, -h * 0.70f));
+        coat.setPoint(1, base + sf::Vector2f(h * 0.17f, -h * 0.70f));
+        coat.setPoint(2, base + sf::Vector2f(h * 0.21f, -h * 0.52f));
+        coat.setPoint(3, base + sf::Vector2f(h * 0.19f, -h * 0.08f));
+        coat.setPoint(4, base + sf::Vector2f(-h * 0.19f, -h * 0.08f));
+        coat.setPoint(5, base + sf::Vector2f(-h * 0.21f, -h * 0.52f));
+        coat.setFillColor(colour);
+        target.draw(coat);
+        // Legs.
+        Ui::rect(target, sf::FloatRect({ base.x - h * 0.12f, base.y - h * 0.1f }, { h * 0.09f, h * 0.1f }), colour, colour, 0);
+        Ui::rect(target, sf::FloatRect({ base.x + h * 0.03f, base.y - h * 0.1f }, { h * 0.09f, h * 0.1f }), colour, colour, 0);
+        // Head.
+        Ui::circle(target, base + sf::Vector2f(0, -h * 0.80f), h * 0.1f, colour, colour, 0);
+        // Hat.
+        if (who == PLANNER) {
+            Ui::rect(target, sf::FloatRect({ base.x - h * 0.17f, base.y - h * 0.88f }, { h * 0.34f, h * 0.035f }), colour, colour, 0);
+            Ui::rect(target, sf::FloatRect({ base.x - h * 0.1f, base.y - h * 0.99f }, { h * 0.2f, h * 0.11f }), colour, colour, 0);
+        } else if (who == DRIVER) {
+            Ui::rect(target, sf::FloatRect({ base.x - h * 0.11f, base.y - h * 0.92f }, { h * 0.22f, h * 0.06f }), colour, colour, 0);
+            Ui::rect(target, sf::FloatRect({ base.x + side * h * 0.02f - h * 0.08f, base.y - h * 0.875f }, { h * 0.2f, h * 0.025f }),
+                     colour, colour, 0);
+        } else {
+            Ui::rect(target, sf::FloatRect({ base.x - h * 0.12f, base.y - h * 0.95f }, { h * 0.24f, h * 0.08f }), colour, colour, 0);
+            Ui::rect(target, sf::FloatRect({ base.x - h * 0.13f, base.y - h * 0.875f }, { h * 0.26f, h * 0.02f }), colour, colour, 0);
+        }
+    }
+    // Hat band / badge so the three figures read apart.
+    if (who == PLANNER) {
+        Ui::rect(target, sf::FloatRect({ feet.x - h * 0.1f, feet.y - h * 0.91f }, { h * 0.2f, h * 0.02f }), Theme::siren(),
+                 Theme::siren(), 0);
+        // Cigarette glow and a curl of smoke.
+        sf::Vector2f tip = feet + sf::Vector2f(side * h * 0.13f, -h * 0.76f);
+        float glow = 0.6f + 0.4f * sin(time * 3);
+        Ui::circle(target, tip, h * 0.012f + 1, Theme::withAlpha(sf::Color(255, 120, 40), (int)(255 * glow)),
+                   sf::Color::Transparent, 0);
+        for (int i = 1; i <= 4; i++) {
+            float rise = fmod(time * 12 + i * 9, 36.0f);
+            sf::Vector2f puff = tip + sf::Vector2f(sin(time + i) * 4 + side * 2, -rise);
+            Ui::circle(target, puff, 2.5f + rise * 0.08f, Theme::withAlpha(Theme::muted(), (int)(90 - rise * 2.4f)),
+                       sf::Color::Transparent, 0);
+        }
+    } else if (who == COP) {
+        Ui::circle(target, feet + sf::Vector2f(side * h * 0.08f, -h * 0.6f), h * 0.025f, Theme::yellow(), Theme::ink(), 1);
+    }
+    // Eyes catch the light under the brim.
+    Ui::rect(target, sf::FloatRect({ feet.x + side * h * 0.035f - 2, feet.y - h * 0.82f }, { 4, 2 }), Theme::white(),
+             Theme::white(), 0);
+}
+
+void Art::policeCar(sf::RenderTarget& target, sf::Vector2f at, float width, float time) {
+    float w = width;
+    Ui::rect(target, sf::FloatRect({ at.x - w / 2, at.y - w * 0.18f }, { w, w * 0.18f }), Theme::ink(), Theme::white(), 2);
+    Ui::rect(target, sf::FloatRect({ at.x - w * 0.25f, at.y - w * 0.32f }, { w * 0.5f, w * 0.15f }), Theme::ink(), Theme::white(), 2);
+    Ui::rect(target, sf::FloatRect({ at.x - w * 0.2f, at.y - w * 0.12f }, { w * 0.4f, w * 0.05f }), Theme::white(), Theme::white(), 0);
+    bool redOn = fmod(time, 0.5f) < 0.25f;
+    sf::Color left = Theme::withAlpha(Theme::siren(), 90);
+    sf::Color right = Theme::police();
+    if (redOn) {
+        left = Theme::siren();
+        right = Theme::withAlpha(Theme::police(), 90);
+    }
+    Ui::rect(target, sf::FloatRect({ at.x - w * 0.12f, at.y - w * 0.38f }, { w * 0.12f, w * 0.06f }), left, Theme::ink(), 1);
+    Ui::rect(target, sf::FloatRect({ at.x, at.y - w * 0.38f }, { w * 0.12f, w * 0.06f }), right, Theme::ink(), 1);
+    Ui::circle(target, { at.x - w * 0.3f, at.y }, w * 0.08f, Theme::ink(), Theme::muted(), 2);
+    Ui::circle(target, { at.x + w * 0.3f, at.y }, w * 0.08f, Theme::ink(), Theme::muted(), 2);
+}

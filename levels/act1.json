@@ -1,0 +1,75 @@
+{
+  "act": "Act 1: Casing the City",
+  "levels": [
+    {
+      "id": "1.1",
+      "title": "Map the City",
+      "kind": "map",
+      "mission": "Before you run, learn the streets. Answer the planner's questions about the city map.",
+      "topic": "Adjacency list, adjacency matrix and edge list.",
+      "briefing": "The state panel shows the same map three ways. Read it to answer each question. A wrong answer adds heat.",
+      "directed": false,
+      "penalty": 2,
+      "mistakesAllowed": 3,
+      "districts": [
+        { "label": "VLT", "name": "Vault", "x": 90, "y": 280 },
+        { "label": "DCK", "name": "Docks", "x": 250, "y": 110 },
+        { "label": "MKT", "name": "Market", "x": 260, "y": 440 },
+        { "label": "STN", "name": "Station", "x": 450, "y": 270 },
+        { "label": "CSN", "name": "Casino", "x": 620, "y": 110 },
+        { "label": "AIR", "name": "Airfield", "x": 710, "y": 410 }
+      ],
+      "streets": [
+        { "from": "VLT", "to": "DCK", "cost": 4 },
+        { "from": "VLT", "to": "MKT", "cost": 3 },
+        { "from": "DCK", "to": "MKT", "cost": 6 },
+        { "from": "DCK", "to": "STN", "cost": 5 },
+        { "from": "MKT", "to": "STN", "cost": 2 },
+        { "from": "STN", "to": "CSN", "cost": 3 },
+        { "from": "STN", "to": "AIR", "cost": 7 },
+        { "from": "CSN", "to": "AIR", "cost": 2 }
+      ],
+      "questions": [
+        { "kind": "neighbours", "district": "DCK", "text": "Click every district next to the Docks, then press Submit." },
+        { "kind": "mostStreets", "text": "Which district has the most streets? That is where the police will set up." },
+        { "kind": "choice", "text": "The planner keeps a 6 x 6 table with a cost in each cell. Which representation is that?",
+          "options": [ "Adjacency list", "Adjacency matrix", "Edge list" ], "answer": 1 },
+        { "kind": "choice", "text": "Which representation lists each district with only its own neighbours, using O(V + E) memory?",
+          "options": [ "Adjacency list", "Adjacency matrix", "Edge list" ], "answer": 0 },
+        { "kind": "choice", "text": "Which representation is a plain list of (from, to, cost), the form Kruskal sorts?",
+          "options": [ "Adjacency list", "Adjacency matrix", "Edge list" ], "answer": 2 }
+      ]
+    },
+    {
+      "id": "1.2",
+      "title": "Scout the Districts",
+      "kind": "scout",
+      "mission": "Send scouts out from the Vault. Learn which districts you can reach, how many areas the city splits into, and where the streets loop.",
+      "topic": "BFS with a queue, DFS with a stack, connected components and cycle detection.",
+      "briefing": "First the BFS scout: click the district at the front of the queue. Then the DFS scout: click the district on top of the stack. Neighbours are always checked in alphabetical order of their tags. Then count the areas and find a street on a loop.",
+      "directed": false,
+      "source": "VLT",
+      "penalty": 2,
+      "mistakesAllowed": 3,
+      "districts": [
+        { "label": "ALY", "name": "Alley", "x": 230, "y": 110 },
+        { "label": "BAR", "name": "Bar", "x": 390, "y": 260 },
+        { "label": "BOT", "name": "Boathouse", "x": 600, "y": 450 },
+        { "label": "GRG", "name": "Garage", "x": 400, "y": 470 },
+        { "label": "PIR", "name": "Pier", "x": 610, "y": 110 },
+        { "label": "PWN", "name": "Pawn Shop", "x": 220, "y": 420 },
+        { "label": "VLT", "name": "Vault", "x": 80, "y": 260 },
+        { "label": "WHS", "name": "Warehouse", "x": 730, "y": 280 }
+      ],
+      "streets": [
+        { "from": "VLT", "to": "ALY" },
+        { "from": "VLT", "to": "PWN" },
+        { "from": "ALY", "to": "BAR" },
+        { "from": "PWN", "to": "BAR" },
+        { "from": "BAR", "to": "GRG" },
+        { "from": "PIR", "to": "WHS" },
+        { "from": "WHS", "to": "BOT" }
+      ]
+    }
+  ]
+}

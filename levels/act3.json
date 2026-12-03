@@ -1,0 +1,73 @@
+{
+  "act": "Act 3: Underground",
+  "levels": [
+    {
+      "id": "3.1",
+      "title": "Build the Tunnel",
+      "kind": "kruskal",
+      "mission": "Dig a tunnel network that links every hideout for the least money. No loops: every metre of tunnel costs.",
+      "topic": "Kruskal's minimum spanning tree with Union-Find.",
+      "briefing": "Streets come to you cheapest first. For each one, press Build if it joins two separate groups, or Skip if both ends are already linked. The group numbers in the state panel are the Union-Find sets.",
+      "directed": false,
+      "penalty": 2,
+      "mistakesAllowed": 3,
+      "districts": [
+        { "label": "HID", "name": "Hideout", "x": 90, "y": 280 },
+        { "label": "SWR", "name": "Sewer", "x": 240, "y": 100 },
+        { "label": "MTR", "name": "Metro", "x": 250, "y": 450 },
+        { "label": "CRY", "name": "Crypt", "x": 410, "y": 270 },
+        { "label": "BNK", "name": "Bank", "x": 570, "y": 100 },
+        { "label": "GAS", "name": "Gasworks", "x": 580, "y": 450 },
+        { "label": "AIR", "name": "Airfield", "x": 730, "y": 280 }
+      ],
+      "streets": [
+        { "from": "HID", "to": "SWR", "cost": 7 },
+        { "from": "HID", "to": "MTR", "cost": 5 },
+        { "from": "SWR", "to": "MTR", "cost": 8 },
+        { "from": "SWR", "to": "CRY", "cost": 9 },
+        { "from": "SWR", "to": "BNK", "cost": 7 },
+        { "from": "MTR", "to": "CRY", "cost": 7 },
+        { "from": "MTR", "to": "GAS", "cost": 6 },
+        { "from": "CRY", "to": "BNK", "cost": 8 },
+        { "from": "CRY", "to": "GAS", "cost": 5 },
+        { "from": "BNK", "to": "AIR", "cost": 9 },
+        { "from": "GAS", "to": "AIR", "cost": 11 }
+      ]
+    },
+    {
+      "id": "3.2",
+      "title": "Power the District",
+      "kind": "prim",
+      "mission": "Cut the power grid over to your own generator at the Power Plant. Wire every block for the least cable.",
+      "topic": "Prim's minimum spanning tree with a binary min-heap.",
+      "briefing": "The tree starts at the Power Plant. Each turn, click the cheapest street that leaves the tree (one end wired, one end dark). Streets with both ends wired are thrown out of the heap.",
+      "directed": false,
+      "source": "PWR",
+      "penalty": 2,
+      "mistakesAllowed": 3,
+      "districts": [
+        { "label": "PWR", "name": "Power Plant", "x": 90, "y": 280 },
+        { "label": "SUB", "name": "Substation", "x": 240, "y": 100 },
+        { "label": "FAC", "name": "Factory", "x": 250, "y": 450 },
+        { "label": "CLB", "name": "Club", "x": 420, "y": 280 },
+        { "label": "HTL", "name": "Hotel", "x": 570, "y": 100 },
+        { "label": "MRN", "name": "Marina", "x": 580, "y": 450 },
+        { "label": "TWR", "name": "Tower", "x": 730, "y": 280 }
+      ],
+      "streets": [
+        { "from": "PWR", "to": "SUB", "cost": 7 },
+        { "from": "PWR", "to": "FAC", "cost": 4 },
+        { "from": "SUB", "to": "FAC", "cost": 9 },
+        { "from": "SUB", "to": "CLB", "cost": 6 },
+        { "from": "SUB", "to": "HTL", "cost": 11 },
+        { "from": "FAC", "to": "CLB", "cost": 3 },
+        { "from": "FAC", "to": "MRN", "cost": 13 },
+        { "from": "CLB", "to": "HTL", "cost": 8 },
+        { "from": "CLB", "to": "MRN", "cost": 5 },
+        { "from": "CLB", "to": "TWR", "cost": 12 },
+        { "from": "HTL", "to": "TWR", "cost": 2 },
+        { "from": "MRN", "to": "TWR", "cost": 10 }
+      ]
+    }
+  ]
+}

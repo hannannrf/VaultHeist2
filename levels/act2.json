@@ -1,0 +1,76 @@
+{
+  "act": "Act 2: The Getaway",
+  "levels": [
+    {
+      "id": "2.1",
+      "title": "Fastest Escape",
+      "kind": "dijkstra",
+      "mission": "Find the cheapest route from the Vault to the Airfield, then drive it. Every cost you drive adds heat.",
+      "topic": "Dijkstra's algorithm with a binary min-heap (non-negative costs only).",
+      "briefing": "Each turn, click the unsettled district with the smallest cost so far. Its streets are then relaxed for you. When every district is settled, drive your route: click districts one by one from the Vault to the Airfield.",
+      "directed": false,
+      "source": "VLT",
+      "target": "AIR",
+      "penalty": 2,
+      "mistakesAllowed": 3,
+      "districts": [
+        { "label": "VLT", "name": "Vault", "x": 70, "y": 290 },
+        { "label": "DCK", "name": "Docks", "x": 210, "y": 110 },
+        { "label": "MKT", "name": "Market", "x": 230, "y": 450 },
+        { "label": "STN", "name": "Station", "x": 410, "y": 280 },
+        { "label": "TNL", "name": "Tunnel", "x": 440, "y": 80 },
+        { "label": "HBR", "name": "Harbor", "x": 570, "y": 460 },
+        { "label": "AIR", "name": "Airfield", "x": 730, "y": 260 }
+      ],
+      "streets": [
+        { "from": "VLT", "to": "DCK", "cost": 4 },
+        { "from": "VLT", "to": "MKT", "cost": 2 },
+        { "from": "MKT", "to": "DCK", "cost": 1 },
+        { "from": "DCK", "to": "TNL", "cost": 6 },
+        { "from": "DCK", "to": "STN", "cost": 5 },
+        { "from": "MKT", "to": "STN", "cost": 8 },
+        { "from": "MKT", "to": "HBR", "cost": 10 },
+        { "from": "STN", "to": "TNL", "cost": 2 },
+        { "from": "STN", "to": "AIR", "cost": 9 },
+        { "from": "TNL", "to": "AIR", "cost": 5 },
+        { "from": "STN", "to": "HBR", "cost": 3 },
+        { "from": "HBR", "to": "AIR", "cost": 3 }
+      ]
+    },
+    {
+      "id": "2.2",
+      "title": "Toll Trap",
+      "kind": "bellmanford",
+      "mission": "Some bridges pay you to cross (negative tolls). Work out the costs from the Vault and find the loop that could be ridden forever.",
+      "topic": "Bellman-Ford: V - 1 passes of edge relaxation and negative-cycle detection.",
+      "briefing": "First pick the safe algorithm. Then step through the passes: every street is checked in each pass. After the last pass, click a street that can still lower a cost. That proves a negative cycle the getaway car could loop on.",
+      "directed": true,
+      "source": "VLT",
+      "penalty": 2,
+      "mistakesAllowed": 3,
+      "districts": [
+        { "label": "VLT", "name": "Vault", "x": 80, "y": 280 },
+        { "label": "BRG", "name": "Bridge", "x": 250, "y": 110 },
+        { "label": "TOL", "name": "Toll Plaza", "x": 250, "y": 450 },
+        { "label": "CHK", "name": "Checkpoint", "x": 440, "y": 280 },
+        { "label": "RMP", "name": "Ramp", "x": 610, "y": 120 },
+        { "label": "AIR", "name": "Airfield", "x": 710, "y": 400 }
+      ],
+      "streets": [
+        { "from": "VLT", "to": "BRG", "cost": 4 },
+        { "from": "VLT", "to": "TOL", "cost": 5 },
+        { "from": "BRG", "to": "CHK", "cost": 3 },
+        { "from": "BRG", "to": "TOL", "cost": -1 },
+        { "from": "TOL", "to": "CHK", "cost": -2 },
+        { "from": "CHK", "to": "RMP", "cost": 2 },
+        { "from": "RMP", "to": "TOL", "cost": -4 },
+        { "from": "CHK", "to": "AIR", "cost": 6 },
+        { "from": "RMP", "to": "AIR", "cost": 3 }
+      ],
+      "questions": [
+        { "kind": "choice", "text": "Some streets here have negative costs. Which algorithm still gives correct answers?",
+          "options": [ "Dijkstra", "Bellman-Ford" ], "answer": 1 }
+      ]
+    }
+  ]
+}

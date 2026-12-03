@@ -1,0 +1,69 @@
+{
+  "act": "Act 5: Last Stand",
+  "levels": [
+    {
+      "id": "5.1",
+      "title": "Find the Weak Point",
+      "kind": "weakpoints",
+      "mission": "The police can block one street or one district. Find every place where a single block would cut the city in two.",
+      "topic": "Bridges and articulation points with DFS discovery times and low-link values.",
+      "briefing": "Step through the search and watch disc and low. Then click every weak district and every bridge street, and press Submit. A bridge u - v has low(v) > disc(u).",
+      "directed": false,
+      "penalty": 2,
+      "mistakesAllowed": 3,
+      "districts": [
+        { "label": "VLT", "name": "Vault", "x": 80, "y": 140 },
+        { "label": "MNT", "name": "Mint", "x": 80, "y": 430 },
+        { "label": "CRT", "name": "Courthouse", "x": 240, "y": 290 },
+        { "label": "BRG", "name": "Bridge", "x": 400, "y": 290 },
+        { "label": "PLZ", "name": "Plaza", "x": 560, "y": 290 },
+        { "label": "NRT", "name": "Northside", "x": 710, "y": 130 },
+        { "label": "STH", "name": "Southside", "x": 710, "y": 450 },
+        { "label": "DMP", "name": "Dump", "x": 400, "y": 480 }
+      ],
+      "streets": [
+        { "from": "VLT", "to": "MNT" },
+        { "from": "VLT", "to": "CRT" },
+        { "from": "MNT", "to": "CRT" },
+        { "from": "CRT", "to": "BRG" },
+        { "from": "BRG", "to": "PLZ" },
+        { "from": "BRG", "to": "DMP" },
+        { "from": "PLZ", "to": "NRT" },
+        { "from": "PLZ", "to": "STH" },
+        { "from": "NRT", "to": "STH" }
+      ]
+    },
+    {
+      "id": "5.2",
+      "title": "Escape Capacity",
+      "kind": "maxflow",
+      "mission": "The whole crew must reach the Airfield. Each one-way street can carry only so many cars. Push the most cars through, then prove no more fit.",
+      "topic": "Maximum flow with Edmonds-Karp (BFS augmenting paths) and the max-flow min-cut theorem.",
+      "briefing": "Each round the planner finds the shortest route that still has space. Click the street that limits it (the least space left). At the end, compare the total flow with the capacity of the minimum cut.",
+      "directed": true,
+      "source": "HID",
+      "target": "AIR",
+      "penalty": 2,
+      "mistakesAllowed": 3,
+      "districts": [
+        { "label": "HID", "name": "Hideout", "x": 70, "y": 280 },
+        { "label": "ALY", "name": "Alley", "x": 250, "y": 110 },
+        { "label": "BLV", "name": "Boulevard", "x": 250, "y": 450 },
+        { "label": "CNL", "name": "Canal", "x": 470, "y": 110 },
+        { "label": "DCK", "name": "Docks", "x": 470, "y": 450 },
+        { "label": "AIR", "name": "Airfield", "x": 720, "y": 280 }
+      ],
+      "streets": [
+        { "from": "HID", "to": "ALY", "capacity": 10 },
+        { "from": "HID", "to": "BLV", "capacity": 8 },
+        { "from": "BLV", "to": "ALY", "capacity": 3 },
+        { "from": "ALY", "to": "CNL", "capacity": 5 },
+        { "from": "ALY", "to": "DCK", "capacity": 7 },
+        { "from": "BLV", "to": "DCK", "capacity": 10 },
+        { "from": "DCK", "to": "CNL", "capacity": 4 },
+        { "from": "CNL", "to": "AIR", "capacity": 9 },
+        { "from": "DCK", "to": "AIR", "capacity": 6 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# Build output
+build/
+out/
+.vs/
+CMakeSettings.json
+CMakeUserPresets.json
+
+# Local Claude Code skills and tools (not part of the project)
+.claude/
+
+# Save files and self-test output written by the game
+*_save.txt
+selftest/
+
+# Built programs, copied DLLs and the audio settings file
+bin/
+escape_settings.txt
