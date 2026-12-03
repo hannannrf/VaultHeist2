@@ -36,8 +36,6 @@ public:
     int run();
     // Renders every screen and level into PNG files without a window (see SelfTest).
     int selfTest(const std::string& folder);
-    // Plays the whole campaign by itself and saves video frames and a sound track (see Demo.cpp).
-    int demo(const std::string& folder);
 
     // Shared parts.
     const ResourceManager& res() const { return resources; }

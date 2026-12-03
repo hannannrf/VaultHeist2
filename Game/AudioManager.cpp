@@ -96,9 +96,6 @@ AudioManager::AudioManager() {
     ducked = false;
     ready = false;
     samples = 0;
-    recording = false;
-    recordTime = 0;
-    musicStart = -1;
 }
 
 AudioManager::~AudioManager() {
@@ -240,15 +237,6 @@ void AudioManager::play(int sound, float pitch) {
     if (!ready || mute || soundLevel == 0 || sound < 0 || sound >= COUNT) {
         return;
     }
-    if (recording) {
-        Event event;
-        event.sound = sound;
-        event.pitch = pitch;
-        event.volume = soundLevel / 100.0f;
-        event.time = recordTime;
-        events.push(event);
-        return;
-    }
     // Round-robin voices so a new sound never cuts off the one just started.
     sf::Sound* voice = voices[nextVoice];
     nextVoice = (nextVoice + 1) % VOICES;
@@ -260,12 +248,6 @@ void AudioManager::play(int sound, float pitch) {
 }
 
 void AudioManager::startMusic() {
-    if (recording) {
-        if (musicStart < 0) {
-            musicStart = recordTime;
-        }
-        return;
-    }
     if (music != nullptr && music->getStatus() != sf::Sound::Status::Playing) {
         music->play();
     }
@@ -276,7 +258,10 @@ void AudioManager::setMusicDuck(bool on) {
     applyMusicVolume();
 }
 
-float AudioManager::musicGain() const {
+void AudioManager::applyMusicVolume() {
+    if (music == nullptr) {
+        return;
+    }
     float level = (float)musicLevel;
     if (ducked) {
         level *= 0.45f;
@@ -284,23 +269,7 @@ float AudioManager::musicGain() const {
     if (mute) {
         level = 0;
     }
-    return level;
-}
-
-void AudioManager::applyMusicVolume() {
-    if (recording) {
-        Event event;
-        event.sound = -1;
-        event.pitch = 1;
-        event.volume = musicGain() / 100.0f;
-        event.time = recordTime;
-        events.push(event);
-        return;
-    }
-    if (music == nullptr) {
-        return;
-    }
-    music->setVolume(musicGain());
+    music->setVolume(level);
 }
 
 void AudioManager::setMusicVolume(int level) {
@@ -344,109 +313,4 @@ void AudioManager::saveSettings(const string& path) const {
 
 int AudioManager::sampleCount() const {
     return samples;
-}
-
-void AudioManager::startRecording() {
-    if (music != nullptr) {
-        music->stop();
-    }
-    recording = true;
-    recordTime = 0;
-    musicStart = -1;
-    events.clear();
-    applyMusicVolume();
-}
-
-// Adds one sound into 'out' from sample 'first', resampled for its pitch (linear interpolation).
-void AudioManager::addSamples(DynArray<float>& out, const sf::SoundBuffer& buffer, int first, float pitch, float volume) const {
-    const int16_t* data = buffer.getSamples();
-    int channels = (int)buffer.getChannelCount();
-    int frames = (int)(buffer.getSampleCount() / channels);
-    if (frames < 2) {
-        return;
-    }
-    // A replacement file may use another sample rate; fold that into the step.
-    float step = pitch * buffer.getSampleRate() / RATE;
-    float pos = 0;
-    int i = first;
-    while (i < out.size() && pos < frames - 1) {
-        if (i >= 0) {
-            int a = (int)pos;
-            float f = pos - a;
-            float value = data[a * channels] * (1 - f) + data[(a + 1) * channels] * f;
-            out[i] += value / 32768.0f * volume;
-        }
-        pos += step;
-        i++;
-    }
-}
-
-bool AudioManager::writeRecording(const string& path, float seconds) const {
-    int total = (int)(seconds * RATE);
-    DynArray<float> out;
-    out.resize(total, 0.0f);
-
-    // Music: the loop repeats from musicStart; its gain follows the logged changes, smoothed
-    // over about 50 ms so a duck never clicks.
-    if (musicStart >= 0) {
-        const int16_t* data = musicBuffer.getSamples();
-        int channels = (int)musicBuffer.getChannelCount();
-        int frames = (int)(musicBuffer.getSampleCount() / channels);
-        float target = 0;
-        float gain = 0;
-        int next = 0;
-        int begin = (int)(musicStart * RATE);
-        for (int i = 0; i < total && frames > 0; i++) {
-            while (next < events.size() && events[next].time * RATE <= i) {
-                if (events[next].sound == -1) {
-                    target = events[next].volume;
-                }
-                next++;
-            }
-            gain += (target - gain) * 0.001f;
-            if (i >= begin) {
-                int at = (int)((long long)(i - begin) * musicBuffer.getSampleRate() / RATE % frames);
-                out[i] += data[at * channels] / 32768.0f * gain;
-            }
-        }
-    }
-    for (int k = 0; k < events.size(); k++) {
-        if (events[k].sound >= 0) {
-            addSamples(out, buffers[events[k].sound], (int)(events[k].time * RATE), events[k].pitch, events[k].volume);
-        }
-    }
-
-    // Scale down only if the mix would clip.
-    float peak = 0;
-    for (int i = 0; i < total; i++) {
-        if (fabs(out[i]) > peak) {
-            peak = fabs(out[i]);
-        }
-    }
-    float scale = 1;
-    if (peak > 0.95f) {
-        scale = 0.95f / peak;
-    }
-
-    ofstream file(path, ios::binary);
-    if (!file) {
-        return false;
-    }
-    // 16-bit mono PCM WAV header.
-    int dataBytes = total * 2;
-    int header[] = { 0x46464952, 36 + dataBytes, 0x45564157, 0x20746d66, 16 };
-    file.write((const char*)header, sizeof(header));
-    int16_t format[] = { 1, 1 };
-    file.write((const char*)format, sizeof(format));
-    int rates[] = { RATE, RATE * 2 };
-    file.write((const char*)rates, sizeof(rates));
-    int16_t layout[] = { 2, 16 };
-    file.write((const char*)layout, sizeof(layout));
-    int dataHeader[] = { 0x61746164, dataBytes };
-    file.write((const char*)dataHeader, sizeof(dataHeader));
-    for (int i = 0; i < total; i++) {
-        int16_t value = (int16_t)(out[i] * scale * 32767);
-        file.write((const char*)&value, 2);
-    }
-    return (bool)file;
 }

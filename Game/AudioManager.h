@@ -43,12 +43,6 @@ public:
     // Only for the report: total generated samples.
     int sampleCount() const;
 
-    // Demo recording: instead of playing, every sound and music change is logged with its
-    // time, then mixed into one WAV file for the demo video.
-    void startRecording();
-    void setRecordTime(float seconds) { recordTime = seconds; }
-    bool writeRecording(const std::string& path, float seconds) const;
-
 private:
     static const int VOICES = 10;
     static const int RATE = 22050;
@@ -65,21 +59,7 @@ private:
     bool ready;
     int samples;
 
-    // One logged sound for the demo recording. sound = -1 means "music gain changed to 'volume'".
-    struct Event {
-        int sound;
-        float pitch;
-        float volume;   // 0..1
-        float time;
-    };
-    bool recording;
-    float recordTime;
-    float musicStart;   // recording time the music started, -1 = not started
-    DynArray<Event> events;
-
     void applyMusicVolume();
-    float musicGain() const;
-    void addSamples(DynArray<float>& out, const sf::SoundBuffer& buffer, int first, float pitch, float volume) const;
     bool fill(sf::SoundBuffer& buffer, const DynArray<float>& wave);
     void makeSound(int sound, DynArray<float>& wave) const;
     void makeMusic(DynArray<float>& wave) const;

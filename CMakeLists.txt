@@ -39,7 +39,6 @@ add_executable(EscapeNetwork
     Game/main.cpp
     Game/Game.cpp
     Game/SelfTest.cpp
-    Game/Demo.cpp
     Game/StateManager.cpp
     Game/Progress.cpp
     Game/ResourceManager.cpp

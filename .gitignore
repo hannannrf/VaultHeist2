@@ -11,8 +11,6 @@ CMakeUserPresets.json
 # Save files and self-test output written by the game
 *_save.txt
 selftest/
-demo/
-*.mp4
 
 # Built programs, copied DLLs and the audio settings file
 bin/

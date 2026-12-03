@@ -1,7 +1,6 @@
 // Vault Heist: The Escape Network. Graph algorithms as a noir heist game (C++ and SFML 3).
 //   EscapeNetwork                 play the game
 //   EscapeNetwork --selftest DIR  play every mission automatically and save screenshots to DIR
-//   EscapeNetwork --demo DIR      record a demo run (video frames and audio.wav) into DIR
 #include <string>
 #include "Game.h"
 
@@ -17,8 +16,6 @@ int main(int argc, char** argv) {
             folder = argv[2];
         }
         code = game->selfTest(folder);
-    } else if (argc >= 3 && string(argv[1]) == "--demo") {
-        code = game->demo(argv[2]);
     } else {
         code = game->run();
     }
