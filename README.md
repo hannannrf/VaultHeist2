@@ -22,9 +22,27 @@ needs a decision, the player makes it.
 
 Requirements:
 
-- Windows 10 or 11 with Visual Studio 2022 or newer (C++ desktop workload)
-- CMake 3.24 or newer
-- SFML 3.0.x. The build looks in `C:\SFML\SFML-3.0.2` by default. Pass `-DSFML_DIR=<sfml>/lib/cmake/SFML` if SFML is somewhere else.
+- Windows 10 or 11 with Visual Studio 2022 (17.13 or newer) or Visual Studio 2026, with the "Desktop development with C++" workload
+- SFML 3.0.x for Visual C++ 64-bit, unzipped to `C:\SFML\SFML-3.0.2`
+
+### Option A: Visual Studio solution
+
+1. Open `EscapeNetwork.slnx` in Visual Studio.
+2. Choose `Debug` or `Release` and `x64`.
+3. Right-click the **Game** project and choose **Set as Startup Project**.
+4. Press **F5** (or Ctrl+F5).
+
+If SFML is somewhere else, change one line in `Game\Game.vcxproj` and `Bench\Bench.vcxproj`:
+
+```xml
+<SFML_DIR Condition="'$(SFML_DIR)'==''">C:\SFML\SFML-3.0.2</SFML_DIR>
+```
+
+The solution has four projects: **Model** (static library, no SFML), **Game**, **Tests** and **Bench**.
+
+### Option B: CMake
+
+CMake 3.24 or newer. Pass `-DSFML_DIR=<sfml>/lib/cmake/SFML` if SFML is not in `C:\SFML\SFML-3.0.2`.
 
 ```powershell
 cmake -S . -B build -G "Visual Studio 18 2026" -A x64
@@ -33,7 +51,7 @@ cmake --build build --config Release
 
 With Visual Studio 2022, use `-G "Visual Studio 17 2022"` instead.
 
-The build writes everything to `bin\Release` (or `bin\Debug`):
+Both options write the programs to `bin\Release` (or `bin\Debug`):
 
 | Program | What it is |
 |---|---|
@@ -107,6 +125,8 @@ Game/       the SFML game: Game, StateManager + Screen, MainMenu, CampaignMap, M
             Cutscene, Gameplay, ResultScreen, Renderer + AnimationController, StatePanel,
             Effects, AudioManager, ResourceManager, Ui, Theme, Art, Backdrop, Progress, SelfTest
 Tests/      unit tests (console)
+EscapeNetwork.slnx   Visual Studio solution (Model, Game, Tests, Bench projects)
+CMakeLists.txt       CMake build (the same four programs)
 Bench/      timing and execution evidence (console)
 levels/     act1.json ... act5.json, the ten fixed missions
 assets/     optional override files (see assets/README.md)
