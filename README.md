@@ -79,6 +79,8 @@ New-Item -ItemType Directory -Force selftest; bin\Release\EscapeNetwork.exe --se
 | `RESTART` or R | Start the mission again |
 | Esc | Pause menu: resume, restart, sound, effects, back to the case files |
 
+- **The thief:** a small figure walks along every street the algorithm looks at, and along every street you drive.
+- **Crew remarks:** now and then, a run of right answers earns a remark from the crew, and a run of wrong ones brings a warning (or the police radio).
 - **Heat:** a wrong answer adds heat. If heat goes over capacity, the crew is busted.
 - **Route capacity:** on the route mission (2.1), capacity is `ceil(1.5 x best cost) + 2`, and every street you drive adds its cost.
 - **Stars:** 3 = best answer with no mistakes, 2 = close (route within 1.25 x best, or one mistake), 1 = finished.

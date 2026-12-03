@@ -1,6 +1,7 @@
 #include "Gameplay.h"
 #include <cmath>
 #include "Theme.h"
+#include "Art.h"
 #include "../Model/Validator.h"
 
 using namespace std;
@@ -9,6 +10,9 @@ using namespace std;
 
 Gameplay::Gameplay(Game& owner, int index) : Screen(owner), level(owner.levels().level(index)) {
     levelIndex = index;
+    // Seeded from the play time so the remarks differ between runs.
+    remarkRng.setSeed((unsigned int)(owner.time() * 1000) + (unsigned int)index * 7919 + 1);
+    lastRemark = -1;
     renderer.setArea(sf::FloatRect({ 16, 76 }, { 840, 540 }));
     panel.setArea(sf::FloatRect({ 868, 348 }, { 396, 180 }));
     controls.push(Button(16, 642, 170, 56, "STEP >", Button::PRIMARY, B_STEP));
@@ -56,6 +60,12 @@ void Gameplay::restart() {
     }
     scene.reset(graph);
     anim.reset(graph);
+    streakGood = 0;
+    streakBad = 0;
+    remarkWait = 0;
+    remarkLeft = 0;
+    remarkGood = true;
+    resetThief();
     game.audio().setMusicDuck(true);
     say("Mission " + level.id + ": " + level.title + ". " + level.mission);
     startPhase();
@@ -408,6 +418,7 @@ void Gameplay::solvePhase() {
 
 void Gameplay::correct(const string& line) {
     say(line);
+    streak(true);
     game.audio().play(AudioManager::GOOD);
     effects.sparks(lastMouse, Theme::accepted(), 10);
     effects.floatText("GOOD", lastMouse + sf::Vector2f(0, -30), Theme::accepted(), 26);
@@ -423,7 +434,9 @@ void Gameplay::wrong(const string& line) {
     heatFlash = 1;
     if (score.exhausted()) {
         finish(true);
+        return;
     }
+    streak(false);
 }
 
 void Gameplay::clickVertex(int v) {
@@ -1096,6 +1109,11 @@ void Gameplay::update(float dt, sf::Vector2f mouse) {
     }
     buildScene();
     anim.update(dt, scene, game.effects());
+    updateThief(dt);
+    remarkWait -= dt;
+    if (remarkLeft > 0) {
+        remarkLeft -= dt;
+    }
 }
 
 void Gameplay::drawHud(sf::RenderTarget& target) {
@@ -1224,6 +1242,7 @@ void Gameplay::draw(sf::RenderTarget& target) {
 
     Ui::rect(target, sf::FloatRect({ 0, 0 }, { (float)Theme::WIDTH, (float)Theme::HEIGHT }), Theme::night(), Theme::night(), 0);
     renderer.draw(target, res, level.graph, scene, anim, age);
+    drawThief(target);
 
     const Phase& p = phases[phase];
     if (level.kind == LevelKind::MAP) {
@@ -1270,6 +1289,7 @@ void Gameplay::draw(sf::RenderTarget& target) {
     drawOrders(target);
     drawScanner(target);
     effects.drawWorld(target, res);
+    drawRemark(target);
     target.setView(original);
 
     drawHud(target);
@@ -1290,4 +1310,289 @@ void Gameplay::draw(sf::RenderTarget& target) {
     if (paused) {
         drawPause(target);
     }
+}
+
+// ---------------------------------------------------------------- the thief
+
+sf::Vector2f Gameplay::restPoint(int vertex) const {
+    // Beside the district, so the thief never hides its name.
+    return renderer.point(level.graph, vertex) + sf::Vector2f(-renderer.radius() - 12, renderer.radius() * 0.6f);
+}
+
+void Gameplay::resetThief() {
+    thiefVertex = level.source;
+    if (thiefVertex < 0) {
+        thiefVertex = 0;
+    }
+    thiefEdge = -1;
+    thiefPath.clear();
+    thiefPos = restPoint(thiefVertex);
+    thiefRight = true;
+    thiefMoving = false;
+}
+
+// Plans a walk along street 'edge' that ends at 'toward'. The thief first slips to the
+// street's far end if it is not already there, then walks the street itself.
+void Gameplay::walkEdge(int edge, int toward) {
+    const Graph& graph = level.graph;
+    int from = graph.otherEnd(edge, toward);
+    sf::Vector2f a = renderer.point(graph, from);
+    sf::Vector2f b = renderer.point(graph, toward);
+    sf::Vector2f d = b - a;
+    float length = sqrt(d.x * d.x + d.y * d.y);
+    if (length < 1) {
+        return;
+    }
+    // Stop just outside each district, so the thief stands on the street, not on the name.
+    sf::Vector2f unit = d / length;
+    float gap = renderer.radius() + 10;
+    thiefPath.clear();
+    thiefPath.push(a + unit * gap);
+    thiefPath.push(b - unit * gap);
+    thiefVertex = toward;
+    thiefEdge = edge;
+}
+
+void Gameplay::updateThief(float dt) {
+    const Graph& graph = level.graph;
+    const Phase& p = phases[phase];
+    int edge = -1;
+    int toward = -1;
+    if (p.type == Phase::ROUTE) {
+        if (route.size() >= 2) {
+            toward = route.back();
+            edge = graph.findEdge(route[route.size() - 2], toward);
+        } else if (thiefVertex != route[0]) {
+            // A new drive starts at the source.
+            thiefPath.clear();
+            thiefPath.push(restPoint(route[0]));
+            thiefVertex = route[0];
+            thiefEdge = -1;
+        }
+    } else if (p.type == Phase::ALGO) {
+        edge = scene.focusEdge;
+        toward = scene.focusVertex;
+    }
+    if (edge != -1 && edge != thiefEdge) {
+        const Edge& street = graph.edge(edge);
+        if (toward != street.from && toward != street.to) {
+            // No district in focus: walk away from where the thief is.
+            toward = street.to;
+            if (thiefVertex == street.to) {
+                toward = street.from;
+            }
+        }
+        walkEdge(edge, toward);
+    } else if (edge == -1 && p.type == Phase::ALGO && toward != -1 && toward != thiefVertex) {
+        // The step looks at a district without a street: walk there if a street joins them.
+        int link = graph.findEdge(thiefVertex, toward);
+        if (link == -1) {
+            link = graph.findEdge(toward, thiefVertex);
+        }
+        if (link != -1) {
+            walkEdge(link, toward);
+        } else {
+            thiefPath.clear();
+            thiefPath.push(restPoint(toward));
+            thiefVertex = toward;
+            thiefEdge = -1;
+        }
+    }
+
+    thiefMoving = thiefPath.size() > 0;
+    if (!thiefMoving) {
+        return;
+    }
+    if (!game.effects()) {
+        // Reduced motion: jump straight to the end of the walk.
+        thiefPos = thiefPath.back();
+        thiefPath.clear();
+        return;
+    }
+    float budget = 330 * dt;
+    while (budget > 0 && thiefPath.size() > 0) {
+        sf::Vector2f d = thiefPath[0] - thiefPos;
+        float length = sqrt(d.x * d.x + d.y * d.y);
+        if (fabs(d.x) > 0.5f) {
+            thiefRight = d.x > 0;
+        }
+        if (length <= budget) {
+            thiefPos = thiefPath[0];
+            thiefPath.removeAt(0);
+            budget -= length;
+        } else {
+            thiefPos += d * (budget / length);
+            budget = 0;
+        }
+    }
+}
+
+void Gameplay::drawThief(sf::RenderTarget& target) {
+    if (level.kind == LevelKind::MAP) {
+        return;
+    }
+    float height = 48 * renderer.radius() / 26;
+    float bob = 0;
+    if (thiefMoving) {
+        bob = -fabs(sin(age * 14)) * 3;
+    }
+    // A soft shadow keeps the ink figure readable on dark streets.
+    Ui::circle(target, thiefPos + sf::Vector2f(0, 1), height * 0.22f, Theme::withAlpha(Theme::ink(), 150), sf::Color::Transparent, 0);
+    Art::figure(target, Art::THIEF, thiefPos + sf::Vector2f(0, bob), height, Theme::yellow(), thiefRight, age);
+}
+
+// ---------------------------------------------------------------- crew remarks
+
+void Gameplay::streak(bool good) {
+    if (good) {
+        streakGood++;
+        streakBad = 0;
+    } else {
+        streakBad++;
+        streakGood = 0;
+    }
+    // Not every time: only after a run, only now and then, and never back to back.
+    if (done || remarkWait > 0) {
+        return;
+    }
+    int chance = 0;
+    if (good && streakGood >= 3) {
+        chance = 55;
+    } else if (!good && streakBad >= 2) {
+        chance = 75;
+    }
+    if (chance == 0 || remarkRng.range(1, 100) > chance) {
+        return;
+    }
+    const char* praise[][2] = {
+        { "THE PLANNER", "Smooth. That safe never knew we were there." },
+        { "THE DRIVER", "The cops are still reading the map you just solved." },
+        { "THE PLANNER", "Clean work. No prints, no noise, no witnesses." },
+        { "THE DRIVER", "You read this city like a getaway plan." },
+        { "THE PLANNER", "Keep that up and we stay three blocks ahead of the sirens." },
+        { "THE PLANNER", "Textbook. The police academy will study this job." },
+        { "THE DRIVER", "Engine's warm, and so is your streak." },
+        { "THE PLANNER", "Nerves of steel. Like a vault door." },
+    };
+    const char* scold[][2] = {
+        { "THE PLANNER", "Easy. Every wrong turn gets the scanners talking." },
+        { "POLICE RADIO", "All units, we have a pattern. Moving in." },
+        { "THE DRIVER", "Sloppy. I can hear sirens from here." },
+        { "THE PLANNER", "Slow down. A rushed job is a busted job." },
+        { "POLICE RADIO", "Dispatch: they're slipping. Close the net." },
+        { "THE PLANNER", "Wrong again. Check the plan before the alarms check you." },
+    };
+    int count = 8;
+    if (!good) {
+        count = 6;
+    }
+    int pick = remarkRng.range(0, count - 1);
+    if (pick == lastRemark) {
+        pick = (pick + 1) % count;
+    }
+    lastRemark = pick;
+    if (good) {
+        remarkSpeaker = praise[pick][0];
+        remarkLine = praise[pick][1];
+    } else {
+        remarkSpeaker = scold[pick][0];
+        remarkLine = scold[pick][1];
+    }
+    remarkGood = good;
+    remarkLeft = 3.4f;
+    remarkWait = 14;
+    if (!good) {
+        remarkWait = 8;
+    }
+    say(remarkSpeaker + ": " + remarkLine);
+    game.audio().play(AudioManager::RADIO);
+}
+
+void Gameplay::drawRemark(sf::RenderTarget& target) {
+    if (remarkLeft <= 0 || level.kind == LevelKind::MAP) {
+        return;
+    }
+    const ResourceManager& res = game.res();
+    string body = Ui::wrap(res.body(), remarkLine, 16, 270);
+    int lines = 1;
+    for (int i = 0; i < (int)body.size(); i++) {
+        if (body[i] == '\n') {
+            lines++;
+        }
+    }
+    float width = 296;
+    float height = 34 + lines * 20.0f;
+    float figure = 48 * renderer.radius() / 26;
+    sf::FloatRect map = renderer.area();
+    // Try spots around the thief (above, below or beside it, leaning left or right) and keep the
+    // one that covers the fewest districts, so the remark never hides the map it talks about.
+    float bestX = 0;
+    float bestY = 0;
+    sf::Vector2f head;
+    int bestCover = 1000;
+    for (int spot = 0; spot < 8; spot++) {
+        int column = spot % 4;
+        float x = thiefPos.x - 50;
+        if (column == 1) {
+            x = thiefPos.x - width + 50;
+        } else if (column == 2) {
+            x = thiefPos.x + 40;
+        } else if (column == 3) {
+            x = thiefPos.x - width - 40;
+        }
+        float y = thiefPos.y - figure - 20 - height;
+        sf::Vector2f tail = thiefPos + sf::Vector2f(0, -figure - 4);
+        if (spot >= 4 && column < 2) {
+            y = thiefPos.y + 18;
+            tail = thiefPos + sf::Vector2f(0, 6);
+        } else if (spot >= 4) {
+            // Level with the thief, off to one side.
+            y = thiefPos.y - figure * 0.6f - height / 2;
+            tail = thiefPos + sf::Vector2f(0, -figure * 0.6f);
+        }
+        if (x < map.position.x + 8) {
+            x = map.position.x + 8;
+        }
+        if (x + width > map.position.x + map.size.x - 8) {
+            x = map.position.x + map.size.x - 8 - width;
+        }
+        if (y < map.position.y + 8 || y + height > map.position.y + map.size.y - 8) {
+            continue;
+        }
+        // Never cover the thief who is talking.
+        if (sf::FloatRect({ x - 6, y - 6 }, { width + 12, height + 12 }).contains(thiefPos + sf::Vector2f(0, -figure * 0.5f))) {
+            continue;
+        }
+        sf::FloatRect box({ x - renderer.radius(), y - renderer.radius() }, { width + 2 * renderer.radius(), height + 2 * renderer.radius() });
+        int cover = 0;
+        for (int v = 0; v < level.graph.vertexCount(); v++) {
+            if (box.contains(renderer.point(level.graph, v))) {
+                // Hiding the district in play is far worse than hiding any other.
+                if (v == thiefVertex || v == scene.focusVertex) {
+                    cover += 10;
+                } else {
+                    cover++;
+                }
+            }
+        }
+        if (cover < bestCover) {
+            bestCover = cover;
+            bestX = x;
+            bestY = y;
+            head = tail;
+        }
+    }
+    if (bestCover == 1000) {
+        return;
+    }
+    float x = bestX;
+    float y = bestY;
+    Ui::bubble(target, sf::FloatRect({ x, y }, { width, height }), head);
+    // Ink on paper reads better than the bright green; bad news stays red.
+    sf::Color tag = Theme::ink();
+    if (!remarkGood) {
+        tag = Theme::rejected();
+    }
+    Ui::text(target, res.display(), remarkSpeaker, 15, x + 12, y + 7, tag, Ui::LEFT);
+    Ui::text(target, res.body(), body, 16, x + 12, y + 27, Theme::ink(), Ui::LEFT);
 }

@@ -8,6 +8,7 @@ public:
     static const int PLANNER = 0;   // fedora and trench coat
     static const int DRIVER = 1;    // flat cap
     static const int COP = 2;       // police cap and badge
+    static const int THIEF = 3;     // knit cap and a loot bag
 
     // feet: the point between the feet. height: total height in pixels.
     static void figure(sf::RenderTarget& target, int who, sf::Vector2f feet, float height, sf::Color rim, bool faceRight,

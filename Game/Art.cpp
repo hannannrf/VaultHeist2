@@ -45,6 +45,9 @@ void Art::figure(sf::RenderTarget& target, int who, sf::Vector2f feet, float hei
             Ui::rect(target, sf::FloatRect({ base.x - h * 0.11f, base.y - h * 0.92f }, { h * 0.22f, h * 0.06f }), colour, colour, 0);
             Ui::rect(target, sf::FloatRect({ base.x + side * h * 0.02f - h * 0.08f, base.y - h * 0.875f }, { h * 0.2f, h * 0.025f }),
                      colour, colour, 0);
+        } else if (who == THIEF) {
+            Ui::rect(target, sf::FloatRect({ base.x - h * 0.11f, base.y - h * 0.92f }, { h * 0.22f, h * 0.09f }), colour, colour, 0);
+            Ui::circle(target, base + sf::Vector2f(0, -h * 0.94f), h * 0.04f, colour, colour, 0);
         } else {
             Ui::rect(target, sf::FloatRect({ base.x - h * 0.12f, base.y - h * 0.95f }, { h * 0.24f, h * 0.08f }), colour, colour, 0);
             Ui::rect(target, sf::FloatRect({ base.x - h * 0.13f, base.y - h * 0.875f }, { h * 0.26f, h * 0.02f }), colour, colour, 0);
@@ -67,6 +70,13 @@ void Art::figure(sf::RenderTarget& target, int who, sf::Vector2f feet, float hei
         }
     } else if (who == COP) {
         Ui::circle(target, feet + sf::Vector2f(side * h * 0.08f, -h * 0.6f), h * 0.025f, Theme::yellow(), Theme::ink(), 1);
+    } else if (who == THIEF) {
+        // Loot bag over the shoulder, on the side away from where the thief is walking.
+        sf::Vector2f bag = feet + sf::Vector2f(-side * h * 0.2f, -h * 0.6f);
+        Ui::line(target, feet + sf::Vector2f(side * h * 0.05f, -h * 0.68f), bag, 2, Theme::ink());
+        Ui::circle(target, bag, h * 0.11f, Theme::yellow(), Theme::ink(), 2);
+        Ui::rect(target, sf::FloatRect({ bag.x - h * 0.04f, bag.y - h * 0.12f }, { h * 0.08f, h * 0.04f }), Theme::ink(),
+                 Theme::ink(), 0);
     }
     // Eyes catch the light under the brim.
     Ui::rect(target, sf::FloatRect({ feet.x + side * h * 0.035f - 2, feet.y - h * 0.82f }, { 4, 2 }), Theme::white(),

@@ -8,6 +8,7 @@
 #include "Game.h"
 #include "../Model/GraphAlgorithms.h"
 #include "../Model/ScoreManager.h"
+#include "../Model/Rng.h"
 
 // One part of a mission: a quiz question, an algorithm run, a drive, or a selection.
 struct Phase {
@@ -110,6 +111,25 @@ private:
     float age;
     sf::Vector2f lastMouse;
 
+    // The thief walks along each street the algorithm looks at, and along each street driven.
+    sf::Vector2f thiefPos;
+    DynArray<sf::Vector2f> thiefPath;   // points still to walk to, in order
+    int thiefVertex;                    // district the thief stands at or is walking to
+    int thiefEdge;                      // last street walked, -1 for none
+    bool thiefRight;
+    bool thiefMoving;
+
+    // Now and then a run of right (or wrong) answers gets a remark from the crew or the police radio.
+    int streakGood;
+    int streakBad;
+    float remarkWait;     // no new remark until this reaches 0
+    float remarkLeft;     // seconds the current remark stays on screen
+    bool remarkGood;
+    int lastRemark;
+    std::string remarkSpeaker;
+    std::string remarkLine;
+    Rng remarkRng;
+
     void buildPhases();
     Phase makeAlgo(int algo, const std::string& title, const std::string& text, int valueMode, const std::string& explain);
     AlgoResult runAlgo(int algo) const;
@@ -132,11 +152,18 @@ private:
     void wrong(const std::string& line);
     void finish(bool caught);
     void buildScene();
+    void resetThief();
+    void updateThief(float dt);
+    void walkEdge(int edge, int toward);
+    sf::Vector2f restPoint(int vertex) const;
+    void streak(bool good);
 
     void drawHud(sf::RenderTarget& target);
     void drawOrders(sf::RenderTarget& target);
     void drawScanner(sf::RenderTarget& target);
     void drawPause(sf::RenderTarget& target);
+    void drawThief(sf::RenderTarget& target);
+    void drawRemark(sf::RenderTarget& target);
     std::string vertexList(const DynArray<int>& ids) const;
     std::string edgeList(const DynArray<int>& ids) const;
 };
