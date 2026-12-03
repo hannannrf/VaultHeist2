@@ -67,6 +67,17 @@ of every screen and writes a report:
 New-Item -ItemType Directory -Force selftest; bin\Release\EscapeNetwork.exe --selftest selftest
 ```
 
+To record a demo video, the game can play the whole campaign by itself. It saves every frame
+and the sound track to a folder, and [FFmpeg](https://ffmpeg.org) joins them into an MP4:
+
+```powershell
+New-Item -ItemType Directory -Force demo; bin\Release\EscapeNetwork.exe --demo demo
+```
+
+```powershell
+ffmpeg -framerate 30 -i demo\f%05d.jpg -i demo\audio.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest VaultHeist_demo.mp4
+```
+
 ## How to play
 
 | Control | What it does |
