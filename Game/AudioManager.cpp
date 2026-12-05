@@ -310,7 +310,6 @@ void AudioManager::saveSettings(const string& path) const {
     }
     file << musicLevel << " " << soundLevel << " " << muteValue << "\n";
 }
-
 int AudioManager::sampleCount() const {
     return samples;
 }
