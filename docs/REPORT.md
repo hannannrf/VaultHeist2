@@ -1,7 +1,7 @@
 # Vault Heist: The Escape Network. Design report
 
 Deliverable 2: graph algorithms as an interactive game. C++20, SFML 3.0.2, no game engine.
-Group 25I-3053 and 25I-3056, section SE-3D.
+Group: 25I-3053 and 25I-3056 (Muhammad Areeb), section SE-3D.
 
 ## 1. Overview
 

@@ -1,5 +1,7 @@
 # Test report
 
+Deliverable 2. Group: 25I-3053 and 25I-3056 (Muhammad Areeb), section SE-3D.
+
 The game has three kinds of test. Each one runs from the project folder after a Release build.
 
 | Test | Command | Result on 2026-12-03 |
@@ -184,4 +186,4 @@ progress and its result, and the busted screens. A selection is in [screenshots/
    - Symptom: BFS took 123 ms on 4000 vertices, because each step still copied the queue for display.
    - Fix: all display-only snapshot work is skipped when `record = false`.
    - Result: BFS now takes 1.7 ms on 4000 vertices, and growth is linear (see the bench table).
-3. **Runtime DLLs deleted from `bin\`.** Two programs share one output folder, and MSBuild's incremental clean removed DLLs that one program had copied there. The copy now runs as its own `CopyRuntime` build target after all three programs.
+3. **Runtime DLLs deleted from the bin folder.** Two programs share one output folder, and MSBuild's incremental clean removed DLLs that one program had copied there. The copy now runs as its own `CopyRuntime` build target after all three programs.

@@ -1,5 +1,7 @@
 # Vault Heist: The Escape Network
 
+Deliverable 2 for Design and Analysis of Algorithms. Group: 25I-3053 and 25I-3056 (Muhammad Areeb), section SE-3D.
+
 A noir comic heist game about graph algorithms, written in C++20 with SFML 3. The city is a graph:
 districts are vertices and streets are edges. Across 5 acts and 10 missions the crew plans a
 heist, and each mission runs one algorithm step by step on a fixed city map. When the algorithm
