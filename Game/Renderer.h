@@ -62,6 +62,11 @@ public:
 
     void draw(sf::RenderTarget& target, const ResourceManager& res, const Graph& graph, const Scene& scene,
               const AnimationController& anim, float time) const;
+    // draw() in two layers, so something can walk on the streets under the districts and their tags.
+    void drawStreets(sf::RenderTarget& target, const ResourceManager& res, const Graph& graph, const Scene& scene,
+                     const AnimationController& anim, float time) const;
+    void drawDistricts(sf::RenderTarget& target, const ResourceManager& res, const Graph& graph, const Scene& scene,
+                       const AnimationController& anim, float time) const;
 
 private:
     sf::FloatRect box;

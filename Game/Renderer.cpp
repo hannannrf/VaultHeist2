@@ -358,10 +358,20 @@ void Renderer::drawVertex(sf::RenderTarget& target, const ResourceManager& res, 
 
 void Renderer::draw(sf::RenderTarget& target, const ResourceManager& res, const Graph& graph, const Scene& scene,
                     const AnimationController& anim, float time) const {
+    drawStreets(target, res, graph, scene, anim, time);
+    drawDistricts(target, res, graph, scene, anim, time);
+}
+
+void Renderer::drawStreets(sf::RenderTarget& target, const ResourceManager& res, const Graph& graph, const Scene& scene,
+                           const AnimationController& anim, float time) const {
     drawBoard(target, res);
     for (int e = 0; e < graph.edgeCount(); e++) {
         drawEdge(target, res, graph, scene, anim, e, time);
     }
+}
+
+void Renderer::drawDistricts(sf::RenderTarget& target, const ResourceManager& res, const Graph& graph, const Scene& scene,
+                             const AnimationController& anim, float time) const {
     for (int v = 0; v < graph.vertexCount(); v++) {
         drawVertex(target, res, graph, scene, anim, v, time);
     }

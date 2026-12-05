@@ -5,6 +5,40 @@
 
 using namespace std;
 
+// The solid silhouette (coat, legs, head, hat) in one colour, with its feet at base.
+void Art::body(sf::RenderTarget& target, int who, sf::Vector2f base, float h, float side, sf::Color colour) {
+    // Coat: wide at the shoulders, wider at the hem.
+    sf::ConvexShape coat(6);
+    coat.setPoint(0, base + sf::Vector2f(-h * 0.17f, -h * 0.70f));
+    coat.setPoint(1, base + sf::Vector2f(h * 0.17f, -h * 0.70f));
+    coat.setPoint(2, base + sf::Vector2f(h * 0.21f, -h * 0.52f));
+    coat.setPoint(3, base + sf::Vector2f(h * 0.19f, -h * 0.08f));
+    coat.setPoint(4, base + sf::Vector2f(-h * 0.19f, -h * 0.08f));
+    coat.setPoint(5, base + sf::Vector2f(-h * 0.21f, -h * 0.52f));
+    coat.setFillColor(colour);
+    target.draw(coat);
+    // Legs.
+    Ui::rect(target, sf::FloatRect({ base.x - h * 0.12f, base.y - h * 0.1f }, { h * 0.09f, h * 0.1f }), colour, colour, 0);
+    Ui::rect(target, sf::FloatRect({ base.x + h * 0.03f, base.y - h * 0.1f }, { h * 0.09f, h * 0.1f }), colour, colour, 0);
+    // Head.
+    Ui::circle(target, base + sf::Vector2f(0, -h * 0.80f), h * 0.1f, colour, colour, 0);
+    // Hat.
+    if (who == PLANNER) {
+        Ui::rect(target, sf::FloatRect({ base.x - h * 0.17f, base.y - h * 0.88f }, { h * 0.34f, h * 0.035f }), colour, colour, 0);
+        Ui::rect(target, sf::FloatRect({ base.x - h * 0.1f, base.y - h * 0.99f }, { h * 0.2f, h * 0.11f }), colour, colour, 0);
+    } else if (who == DRIVER) {
+        Ui::rect(target, sf::FloatRect({ base.x - h * 0.11f, base.y - h * 0.92f }, { h * 0.22f, h * 0.06f }), colour, colour, 0);
+        Ui::rect(target, sf::FloatRect({ base.x + side * h * 0.02f - h * 0.08f, base.y - h * 0.875f }, { h * 0.2f, h * 0.025f }),
+                 colour, colour, 0);
+    } else if (who == THIEF) {
+        Ui::rect(target, sf::FloatRect({ base.x - h * 0.11f, base.y - h * 0.92f }, { h * 0.22f, h * 0.09f }), colour, colour, 0);
+        Ui::circle(target, base + sf::Vector2f(0, -h * 0.94f), h * 0.04f, colour, colour, 0);
+    } else {
+        Ui::rect(target, sf::FloatRect({ base.x - h * 0.12f, base.y - h * 0.95f }, { h * 0.24f, h * 0.08f }), colour, colour, 0);
+        Ui::rect(target, sf::FloatRect({ base.x - h * 0.13f, base.y - h * 0.875f }, { h * 0.26f, h * 0.02f }), colour, colour, 0);
+    }
+}
+
 void Art::figure(sf::RenderTarget& target, int who, sf::Vector2f feet, float height, sf::Color rim, bool faceRight,
                  float time) {
     float h = height;
@@ -13,46 +47,8 @@ void Art::figure(sf::RenderTarget& target, int who, sf::Vector2f feet, float hei
         side = -1;
     }
     // Draw twice: first shifted in the rim colour, then in ink, so a thin lit edge shows.
-    for (int pass = 0; pass < 2; pass++) {
-        sf::Vector2f shift(0, 0);
-        sf::Color colour = rim;
-        if (pass == 1) {
-            colour = Theme::ink();
-        } else {
-            shift = sf::Vector2f(-side * 4, -2);
-        }
-        sf::Vector2f base = feet + shift;
-        // Coat: wide at the shoulders, wider at the hem.
-        sf::ConvexShape coat(6);
-        coat.setPoint(0, base + sf::Vector2f(-h * 0.17f, -h * 0.70f));
-        coat.setPoint(1, base + sf::Vector2f(h * 0.17f, -h * 0.70f));
-        coat.setPoint(2, base + sf::Vector2f(h * 0.21f, -h * 0.52f));
-        coat.setPoint(3, base + sf::Vector2f(h * 0.19f, -h * 0.08f));
-        coat.setPoint(4, base + sf::Vector2f(-h * 0.19f, -h * 0.08f));
-        coat.setPoint(5, base + sf::Vector2f(-h * 0.21f, -h * 0.52f));
-        coat.setFillColor(colour);
-        target.draw(coat);
-        // Legs.
-        Ui::rect(target, sf::FloatRect({ base.x - h * 0.12f, base.y - h * 0.1f }, { h * 0.09f, h * 0.1f }), colour, colour, 0);
-        Ui::rect(target, sf::FloatRect({ base.x + h * 0.03f, base.y - h * 0.1f }, { h * 0.09f, h * 0.1f }), colour, colour, 0);
-        // Head.
-        Ui::circle(target, base + sf::Vector2f(0, -h * 0.80f), h * 0.1f, colour, colour, 0);
-        // Hat.
-        if (who == PLANNER) {
-            Ui::rect(target, sf::FloatRect({ base.x - h * 0.17f, base.y - h * 0.88f }, { h * 0.34f, h * 0.035f }), colour, colour, 0);
-            Ui::rect(target, sf::FloatRect({ base.x - h * 0.1f, base.y - h * 0.99f }, { h * 0.2f, h * 0.11f }), colour, colour, 0);
-        } else if (who == DRIVER) {
-            Ui::rect(target, sf::FloatRect({ base.x - h * 0.11f, base.y - h * 0.92f }, { h * 0.22f, h * 0.06f }), colour, colour, 0);
-            Ui::rect(target, sf::FloatRect({ base.x + side * h * 0.02f - h * 0.08f, base.y - h * 0.875f }, { h * 0.2f, h * 0.025f }),
-                     colour, colour, 0);
-        } else if (who == THIEF) {
-            Ui::rect(target, sf::FloatRect({ base.x - h * 0.11f, base.y - h * 0.92f }, { h * 0.22f, h * 0.09f }), colour, colour, 0);
-            Ui::circle(target, base + sf::Vector2f(0, -h * 0.94f), h * 0.04f, colour, colour, 0);
-        } else {
-            Ui::rect(target, sf::FloatRect({ base.x - h * 0.12f, base.y - h * 0.95f }, { h * 0.24f, h * 0.08f }), colour, colour, 0);
-            Ui::rect(target, sf::FloatRect({ base.x - h * 0.13f, base.y - h * 0.875f }, { h * 0.26f, h * 0.02f }), colour, colour, 0);
-        }
-    }
+    body(target, who, feet + sf::Vector2f(-side * 4, -2), h, side, rim);
+    body(target, who, feet, h, side, Theme::ink());
     // Hat band / badge so the three figures read apart.
     if (who == PLANNER) {
         Ui::rect(target, sf::FloatRect({ feet.x - h * 0.1f, feet.y - h * 0.91f }, { h * 0.2f, h * 0.02f }), Theme::siren(),
@@ -81,6 +77,19 @@ void Art::figure(sf::RenderTarget& target, int who, sf::Vector2f feet, float hei
     // Eyes catch the light under the brim.
     Ui::rect(target, sf::FloatRect({ feet.x + side * h * 0.035f - 2, feet.y - h * 0.82f }, { 4, 2 }), Theme::white(),
              Theme::white(), 0);
+}
+
+void Art::outline(sf::RenderTarget& target, int who, sf::Vector2f feet, float height, bool faceRight, sf::Color colour,
+                  float width) {
+    float side = 1;
+    if (!faceRight) {
+        side = -1;
+    }
+    // The silhouette drawn eight times around the figure leaves a solid edge of the given width.
+    for (int i = 0; i < 8; i++) {
+        float angle = i * 3.14159265f / 4;
+        body(target, who, feet + sf::Vector2f(cos(angle) * width, sin(angle) * width), height, side, colour);
+    }
 }
 
 void Art::policeCar(sf::RenderTarget& target, sf::Vector2f at, float width, float time) {

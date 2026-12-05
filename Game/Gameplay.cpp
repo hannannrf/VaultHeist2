@@ -1241,8 +1241,10 @@ void Gameplay::draw(sf::RenderTarget& target) {
     target.setView(shaken);
 
     Ui::rect(target, sf::FloatRect({ 0, 0 }, { (float)Theme::WIDTH, (float)Theme::HEIGHT }), Theme::night(), Theme::night(), 0);
-    renderer.draw(target, res, level.graph, scene, anim, age);
+    // The thief walks on the streets, under the districts, so he never hides a name or a tag.
+    renderer.drawStreets(target, res, level.graph, scene, anim, age);
     drawThief(target);
+    renderer.drawDistricts(target, res, level.graph, scene, anim, age);
 
     const Phase& p = phases[phase];
     if (level.kind == LevelKind::MAP) {
@@ -1315,8 +1317,8 @@ void Gameplay::draw(sf::RenderTarget& target) {
 // ---------------------------------------------------------------- the thief
 
 sf::Vector2f Gameplay::restPoint(int vertex) const {
-    // Beside the district, so the thief never hides its name.
-    return renderer.point(level.graph, vertex) + sf::Vector2f(-renderer.radius() - 12, renderer.radius() * 0.6f);
+    // Low on the right of the district, clear of its name, its value badge and the getaway car.
+    return renderer.point(level.graph, vertex) + sf::Vector2f(renderer.radius() + 20, renderer.radius() + 14);
 }
 
 void Gameplay::resetThief() {
@@ -1343,9 +1345,12 @@ void Gameplay::walkEdge(int edge, int toward) {
     if (length < 1) {
         return;
     }
-    // Stop just outside each district, so the thief stands on the street, not on the name.
+    // Stop well outside each district, so the thief stands on the street, not on its tags.
     sf::Vector2f unit = d / length;
-    float gap = renderer.radius() + 10;
+    float gap = renderer.radius() + 24;
+    if (gap * 2 > length) {
+        gap = length / 2;
+    }
     thiefPath.clear();
     thiefPath.push(a + unit * gap);
     thiefPath.push(b - unit * gap);
@@ -1431,14 +1436,26 @@ void Gameplay::drawThief(sf::RenderTarget& target) {
     if (level.kind == LevelKind::MAP) {
         return;
     }
-    float height = 48 * renderer.radius() / 26;
+    float height = 66 * renderer.radius() / 26;
     float bob = 0;
     if (thiefMoving) {
-        bob = -fabs(sin(age * 14)) * 3;
+        bob = -fabs(sin(age * 14)) * 4;
     }
-    // A soft shadow keeps the ink figure readable on dark streets.
-    Ui::circle(target, thiefPos + sf::Vector2f(0, 1), height * 0.22f, Theme::withAlpha(Theme::ink(), 150), sf::Color::Transparent, 0);
-    Art::figure(target, Art::THIEF, thiefPos + sf::Vector2f(0, bob), height, Theme::yellow(), thiefRight, age);
+    sf::Vector2f feet = thiefPos + sf::Vector2f(0, bob);
+    // A pool of light on the street and a faint glow behind him, so the ink figure stands
+    // out on the dark map.
+    float poolRadius = height * 0.42f;
+    sf::CircleShape pool(poolRadius);
+    pool.setOrigin({ poolRadius, poolRadius });
+    pool.setScale({ 1, 0.32f });
+    pool.setPosition(thiefPos + sf::Vector2f(0, 1));
+    pool.setFillColor(Theme::withAlpha(Theme::yellow(), 110));
+    target.draw(pool);
+    Ui::circle(target, feet + sf::Vector2f(0, -height * 0.5f), height * 0.45f, Theme::withAlpha(Theme::yellow(), 34),
+               sf::Color::Transparent, 0);
+    // A paper-white edge around the silhouette, like the outline of a comic panel.
+    Art::outline(target, Art::THIEF, feet, height, thiefRight, Theme::paper(), 2.5f);
+    Art::figure(target, Art::THIEF, feet, height, Theme::yellow(), thiefRight, age);
 }
 
 // ---------------------------------------------------------------- crew remarks
