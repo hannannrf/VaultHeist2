@@ -133,6 +133,8 @@ and mouse positions are mapped back through the view.
 - State panel.
 - Police scanner: a radio-style log of every step and every right or wrong answer.
 - Control bar: STEP, AUTO (pauses at every question), RUN (solves the current part and caps the mission at 1 star), RESTART, PAUSE.
+- The thief: a small figure with a loot bag walks along each street the algorithm looks at, and along each street the player drives on 2.1.
+- Crew remarks: a run of right answers sometimes earns praise from the planner or the driver, and two or more wrong answers in a row may bring a warning or the police radio. Remarks are rare, never repeat back to back, and are placed so they do not cover the district in play.
 
 **Visual conventions.** They follow the PDF:
 
