@@ -2,8 +2,8 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
-  <Project Path="Game/Game.vcxproj" />
-  <Project Path="Model/Model.vcxproj" />
-  <Project Path="Tests/Tests.vcxproj" />
-  <Project Path="Bench/Bench.vcxproj" />
+  <Project Path="Game/Game.vcxproj" Id="6a1e2b11-3c4d-4e5f-8a90-1b2c3d4e5f61" />
+  <Project Path="Model/Model.vcxproj" Id="6a1e2b10-3c4d-4e5f-8a90-1b2c3d4e5f60" />
+  <Project Path="Tests/Tests.vcxproj" Id="6a1e2b12-3c4d-4e5f-8a90-1b2c3d4e5f62" />
+  <Project Path="Bench/Bench.vcxproj" Id="6a1e2b13-3c4d-4e5f-8a90-1b2c3d4e5f63" />
 </Solution>

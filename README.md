@@ -29,10 +29,11 @@ Requirements:
 
 ### Option A: Visual Studio solution
 
-1. Open `EscapeNetwork.slnx` in Visual Studio.
-2. Choose `Debug` or `Release` and `x64`.
-3. Right-click the **Game** project and choose **Set as Startup Project**.
-4. Press **F5** (or Ctrl+F5).
+1. Extract the whole zip first (right-click, **Extract All**). If you open `EscapeNetwork.slnx` from inside the zip, Windows copies only that one file, and Visual Studio marks every project "(not found)".
+2. Open `EscapeNetwork.slnx` from the extracted folder in Visual Studio.
+3. Choose `Debug` or `Release` and `x64`.
+4. Right-click the **Game** project and choose **Set as Startup Project**.
+5. Press **F5** (or Ctrl+F5).
 
 If SFML is somewhere else, change one line in `Game\Game.vcxproj` and `Bench\Bench.vcxproj`:
 
