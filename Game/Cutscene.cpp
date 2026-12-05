@@ -364,3 +364,4 @@ void Cutscene::draw(sf::RenderTarget& target) {
                  sf::Color::Transparent, 0);
     }
 }
+
